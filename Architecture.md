@@ -3,42 +3,51 @@
 This section outlines the core components of the WeatherForecast cloud-native project and how they interact within Azure.
 
 ---
-+---------+      +---------------------+      +-------------------+      +-------------------+
-| Client  | ---> | Azure API Management| ---> | AKS (.NET Web API)| ---> | Azure SQL Database |
-+---------+      +---------------------+      +-------------------+      +-------------------+
-      |                   |                        |                           |
-      |                   |                        |                           |
-      |                   v                        v                           |
-      |             +-------------------+    +-------------------+             |
-      +-----------> | Azure AD (OIDC /  |    |   (OIDC / OAuth)  | <-----------+
-                    |   OAuth 2.0)      |    +-------------------+
-                    +-------------------+
-                                                      |
-                                                      | Publishes Events
-                                                      v
-                                            +----------------------+
-                                            | Azure Service Bus    |
-                                            +----------------------+
-                                              |               |
-                                              v               v
-                                   +----------------+   +-------------------+
-                                   | Worker Process |   | Azure Function    |
-                                   +----------------+   +-------------------+
-                                                              |
-                                                              v
-                                                   +-------------------+
-                                                   | Azure Cosmos DB   |
-                                                   +-------------------+
 
-+-------------------+         +-------------------+         +-------------------+
-| GitHub Actions    |-------> | Azure Container   | <------ | AKS / Functions   |
-| (CI/CD Pipeline)  |  Push   | Registry (ACR)    |  Pull  | (Pull Docker      |
-|                   |  Images |                   |  Images|  Images)          |
-+-------------------+         +-------------------+         +-------------------+
+## 🏗️ System Architecture Diagram
 
-+-------------------+
-| Azure Key Vault   | <--- Secrets for DB, Service Bus, ACR, etc.
-+-------------------+
+```
+┌─────────┐      ┌─────────────────────┐      ┌─────────────────────┐      ┌─────────────────────┐
+│ Client  │ ───► │ Azure API Management│ ───► │ AKS (.NET Web API)  │ ───► │ Azure SQL Database  │
+└─────────┘      └─────────────────────┘      └─────────────────────┘      └─────────────────────┘
+     │                       │                            │                             │
+     │                       │                            │                             │
+     │                       ▼                            ▼                             │
+     │                 ┌─────────────────┐          ┌─────────────────┐                 │
+     └──────────────►  │ Azure AD (OIDC/ │          │ (OIDC / OAuth)  │ ◄───────────────┘
+                       │   OAuth 2.0)    │          └─────────────────┘
+                       └─────────────────┘
+                                                            │
+                                                            │ Publishes Events
+                                                            ▼
+                                                  ┌──────────────────────┐
+                                                  │ Azure Service Bus    │
+                                                  └──────────────────────┘
+                                                            │               │
+                                                            ▼               ▼
+                                                 ┌────────────────┐   ┌─────────────────┐
+                                                 │ Worker Process │   │ Azure Function  │
+                                                 └────────────────┘   └─────────────────┘
+                                                                              │
+                                                                              ▼
+                                                                   ┌─────────────────┐
+                                                                   │ Azure Cosmos DB │
+                                                                   └─────────────────┘
+```
+
+## 🔄 CI/CD Pipeline Flow
+
+```
+┌─────────────────────┐         ┌─────────────────────┐         ┌─────────────────────┐
+│ GitHub Actions      │ ──────► │ Azure Container     │ ◄────── │ AKS / Functions     │
+│ (CI/CD Pipeline)    │  Push   │ Registry (ACR)      │  Pull   │ (Pull Docker        │
+│                     │  Images │                     │  Images │  Images)            │
+└─────────────────────┘         └─────────────────────┘         └─────────────────────┘
+
+┌─────────────────────┐
+│ Azure Key Vault     │ ◄─── Secrets for DB, Service Bus, ACR, etc.
+└─────────────────────┘
+```
 
 
 ## 🌐 API Gateway

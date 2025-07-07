@@ -1,106 +1,127 @@
-# Components
+# 🧩 Components
 
-🌐 # .NET Web API
+This document provides an overview of all the components and services that make up the WeatherForecast project.
 
+---
 
-Location: WeatherForecast directory
+## 🌐 .NET Web API
 
-Purpose: Core weather and location API endpoints
+**Location:** `WeatherForecast` directory
 
-Technology: .NET 8, ASP.NET Core Web API
+**Purpose:** Core weather and location API endpoints
 
-Deployment:
-Containerized using Docker
-Deployed to Azure Kubernetes Service (AKS)
+**Technology:** .NET 8, ASP.NET Core Web API
 
-Exposure:
-Externally accessible via Azure API Management (APIM)
-Example URL: https://weatherforecastapims.azure-api.net/locations
+**Deployment:**
+- Containerized using Docker
+- Deployed to Azure Kubernetes Service (AKS)
 
-Authentication:
-Secured via OAuth 2.0 / OpenID Connect (OIDC)
-Integrated with Azure Active Directory (Azure AD)
-Protected by authorization policies requiring scopes (e.g., location.locations)
+**Exposure:**
+- Externally accessible via Azure API Management (APIM)
+- Example URL: `https://weatherforecastapims.azure-api.net/locations`
 
-Database Integration:
-Connects to Azure SQL Database
-Connection string retrieved securely from Azure Key Vault during CI/CD
+**Authentication:**
+- Secured via OAuth 2.0 / OpenID Connect (OIDC)
+- Integrated with Azure Active Directory (Azure AD)
+- Protected by authorization policies requiring scopes (e.g., `location.locations`)
 
-Dockerfile: Located at WeatherForecast/Dockerfile
+**Database Integration:**
+- Connects to Azure SQL Database
+- Connection string retrieved securely from Azure Key Vault during CI/CD
 
-⚡ Azure Function - HTTP Trigger
-Location: WeatherForecast.Function directory
+**Dockerfile:** Located at `WeatherForecast/Dockerfile`
 
-Purpose:
-Processes incoming HTTP POST requests
-Writes request payloads into Azure Cosmos DB
+---
 
-Technology: .NET, Azure Functions runtime
+## ⚡ Azure Function - HTTP Trigger
 
-Deployment:
-Containerized with Docker
-Deployed to Azure Function App
+**Location:** `WeatherForecast.Function` directory
 
-Database Integration: Azure Cosmos DB
+**Purpose:**
+- Processes incoming HTTP POST requests
+- Writes request payloads into Azure Cosmos DB
 
-Dockerfile: WeatherForecast.Function/Dockerfile
+**Technology:** .NET, Azure Functions runtime
 
-⚡ Azure Function - Service Bus Trigger
-Location: LocationEventConsumer.Function (example name)
+**Deployment:**
+- Containerized with Docker
+- Deployed to Azure Function App
 
-Purpose:
-Consumes Azure Service Bus Topic messages
-Processes LocationUpdated events
+**Database Integration:** Azure Cosmos DB
 
-Technology: .NET Azure Function, triggered by Service Bus
+**Dockerfile:** `WeatherForecast.Function/Dockerfile`
 
-Deployment:
-Packaged and deployed to Azure Function App
-Scales automatically based on event traffic
+---
 
-Use Case: Enables event-driven architecture with async processing
+## ⚡ Azure Function - Service Bus Trigger
+
+**Location:** `LocationEventConsumer.Function` (example name)
+
+**Purpose:**
+- Consumes Azure Service Bus Topic messages
+- Processes `LocationUpdated` events
+
+**Technology:** .NET Azure Function, triggered by Service Bus
+
+**Deployment:**
+- Packaged and deployed to Azure Function App
+- Scales automatically based on event traffic
+
+**Use Case:** Enables event-driven architecture with async processing
 
 ---
 
 ## 🧵 Worker Service (Background Processor)
-- **Location:** `LocationEventConsumer` directory
-- **Purpose:**
-  - Background .NET Worker to consume **Azure Service Bus** messages
-  - Handles `LocationInserted` domain events in a long-running service
-- **Technology:** .NET Worker SDK + Azure.Messaging.ServiceBus
-- **Deployment:**
-  - Can be containerized and hosted separately (optional)
-  - Ideal for internal services that continuously run
-- **Use Case:** Alternative to Function App for Service Bus message consumption; better for persistent logic/state management
+
+**Location:** `LocationEventConsumer` directory
+
+**Purpose:**
+- Background .NET Worker to consume **Azure Service Bus** messages
+- Handles `LocationInserted` domain events in a long-running service
+
+**Technology:** .NET Worker SDK + Azure.Messaging.ServiceBus
+
+**Deployment:**
+- Can be containerized and hosted separately (optional)
+- Ideal for internal services that continuously run
+
+**Use Case:** Alternative to Function App for Service Bus message consumption; better for persistent logic/state management
 
 ---
 
 ## 🗃️ SQL Database Project
-- **Location:** `WeatherForecast_DB` directory
-- **Purpose:**
-  - Defines schema for **Azure SQL Database**
-  - Contains DACPAC deployment artifacts
-- **Deployment:** Published via CI/CD pipeline using `sqlpackage`
-- **Secrets:** Connection strings injected from **Azure Key Vault**
+
+**Location:** `WeatherForecast_DB` directory
+
+**Purpose:**
+- Defines schema for **Azure SQL Database**
+- Contains DACPAC deployment artifacts
+
+**Deployment:** Published via CI/CD pipeline using `sqlpackage`
+
+**Secrets:** Connection strings injected from **Azure Key Vault**
 
 ---
 
 ## 🖥️ Console App - OAuth Tester
-- **Location:** `AuthenticationTester`
-- **Purpose:**
-  - Simulates OAuth 2.0 login flow
-  - Helps test token acquisition and debug authentication issues
+
+**Location:** `AuthenticationTester`
+
+**Purpose:**
+- Simulates OAuth 2.0 login flow
+- Helps test token acquisition and debug authentication issues
 
 ---
 
 ## ✅ Unit Tests
-- **Locations:**
-  - `WeatherForecast.WebApi.UnitTests`
-  - `WeatherForecast.Domain.UnitTests`
-- **Purpose:**
-  - Test Web API logic and domain services
-  - Ensure regression safety and correctness
-- **CI/CD Integration:** Tests are automatically run in the GitHub Actions pipeline on every commit
+
+**Locations:**
+- `WeatherForecast.WebApi.UnitTests`
+- `WeatherForecast.Domain.UnitTests`
+
+**Purpose:**
+- Test Web API logic and domain services
+- Ensure regression safety and correctness
 
 ---
 

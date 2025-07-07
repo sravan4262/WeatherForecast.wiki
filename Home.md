@@ -24,12 +24,6 @@ Microsoft’s default WeatherForecast controller in new/old .NET Web API project
 
 - [Architecture](Architecture)
 - [Components](Components)
-- [.NET Web API](NET-Web-API)
-- [Azure Function](Azure-Function)
-- [SQL Database Project](SQL-Database-Project)
-- [Console App (OAuth Tester)](Console-App-OAuth-Tester)
-- [Unit Tests](Unit-Tests)
-- [Azure Service Bus Integration](Azure-Service-Bus-Integration)
 - [Azure Resources](Azure-Resources)
 - [Authentication & Authorization](Authentication-Authorization)
 - [CI/CD Pipeline](CI-CD-Pipeline)
