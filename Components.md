@@ -29,6 +29,11 @@ This document provides an overview of all the components and services that make 
 - Connects to Azure SQL Database
 - Connection string retrieved securely from Azure Key Vault during CI/CD
 
+**External API Integration:**
+- Calls OpenMeteo API to retrieve real-time weather forecast data
+- Provides actual weather information instead of mock data
+- Enhances the default WeatherForecast controller with live weather data
+
 **Dockerfile:** Located at `WeatherForecast/Dockerfile`
 
 ---

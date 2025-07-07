@@ -23,11 +23,23 @@ This section outlines the core components of the WeatherForecast cloud-native pr
                                                   ┌──────────────────────┐
                                                   │ Azure Service Bus    │
                                                   └──────────────────────┘
-                                                            │               │
-                                                            ▼               ▼
-                                                 ┌────────────────┐   ┌─────────────────┐
-                                                 │ Worker Process │   │ Azure Function  │
-                                                 └────────────────┘   └─────────────────┘
+                                                            │
+                                                            ▼
+                                             ┌──────────────────────────────┐
+                                             │   Location-Events Topic      │
+                                             └──────────────────────────────┘
+                                                    │                │
+                                                    │                │
+                                                    ▼                ▼
+                                    ┌────────────────────────┐   ┌────────────────────────┐
+                                    │ location-inserted      │   │ location-updated       │
+                                    │   (Subscription)       │   │   (Subscription)       │
+                                    └─────────────┬──────────┘   └─────────────┬──────────┘
+                                                  │                          │
+                                                  ▼                          ▼
+                                         ┌───────────────┐           ┌───────────────┐
+                                         │ Worker Process│           │ Azure Function│
+                                         └───────────────┘           └───────────────┘
                                                                               │
                                                                               ▼
                                                                    ┌─────────────────┐

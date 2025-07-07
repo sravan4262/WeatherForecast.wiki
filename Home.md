@@ -1,36 +1,35 @@
-# WeatherForecast Project Wiki
+# 🌤️ WeatherForecast Project Wiki
 
-> **Personal Learning & Experimentation with Azure Cloud-Native Architecture**
-> **Please Check Architecture Page that outlines high-level architecture diagram**
+> **Personal Learning & Experimentation with Azure Cloud-Native Architecture**  
+> *Architecture Diagram can be found in the [Architecture](Architecture) page*
 
 ---
 
 ## 📘 Overview
 
-This project showcases a modern, cloud-native .NET application based on the classic WeatherForecast API. It leverages a range of Azure services, secure development practices, and CI/CD pipelines to simulate enterprise-grade cloud deployment workflows.
+This project showcases a modern, **cloud-native .NET application** based on the classic WeatherForecast API. It leverages a range of Azure services, secure development practices, and CI/CD pipelines to simulate enterprise-grade cloud deployment workflows.
 
 > ⚠️ **Disclaimer:**  
-> This project is strictly for learning, experimentation, and exploring cloud-native architecture.  
+> This project is strictly for **learning, experimentation, and exploring cloud-native architecture**.  
 > **Not intended for production use or as a direct reference.**
 
 ---
 
 ## 🧠 Why WeatherForecast?
 
-Microsoft’s default WeatherForecast controller in new/old .NET Web API projects provides a simple, familiar starting point. This allows us to focus on infrastructure, DevOps, and distributed systems design, evolving the project from a basic API to a fully Azure-integrated system.
+The WeatherForecast controller is the **default template** that comes with every new .NET Web API project. Rather than creating a custom API from scratch, I chose to build upon this familiar foundation to focus on what really matters: **distributed system designs, DevOps, and infrastructure**.
 
 ---
 
+
 ## 📑 Table of Contents
 
-- [Architecture](Architecture)
-- [Components](Components)
-- [Azure Resources](Azure-Resources)
-- [Authentication & Authorization](Authentication-Authorization)
-- [CI/CD Pipeline](CI-CD-Pipeline)
-- [Getting Started](Getting-Started)
-- [Prerequisites](Prerequisites)
-- [Local Development](Local-Development)
-- [Deployment (CI/CD)](Deployment-CI-CD)
-- [Troubleshooting](Troubleshooting)
-- [Future Enhancements](Future-Enhancements)
+- 🏗️ [Architecture](Architecture)
+- 🧩 [Components](Components)
+- ☁️ [Azure Resources](Azure-Resources)
+- 🔐 [Authentication & Authorization](Authentication-Authorization)
+- 🚀 [CI/CD Pipeline](CI-CD-Pipeline)
+- 🧰 [Getting Started](Getting-Started)
+- 🛠️ [Troubleshooting](Troubleshooting)
+- 🚀 [Future Enhancements](Future-Enhancements)
+- 🧪 [Unit Tests](Unit-Tests)
