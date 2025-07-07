@@ -60,52 +60,48 @@ Scales automatically based on event traffic
 
 Use Case: Enables event-driven architecture with async processing
 
-🧵 Worker Service (Background Processor)
-Location: LocationEventConsumer directory
+---
 
-Purpose:
-Background .NET Worker to consume Azure Service Bus messages
-Handles LocationInserted domain events in a long-running service
+## 🧵 Worker Service (Background Processor)
+- **Location:** `LocationEventConsumer` directory
+- **Purpose:**
+  - Background .NET Worker to consume **Azure Service Bus** messages
+  - Handles `LocationInserted` domain events in a long-running service
+- **Technology:** .NET Worker SDK + Azure.Messaging.ServiceBus
+- **Deployment:**
+  - Can be containerized and hosted separately (optional)
+  - Ideal for internal services that continuously run
+- **Use Case:** Alternative to Function App for Service Bus message consumption; better for persistent logic/state management
 
-Technology: .NET Worker SDK + Azure.Messaging.ServiceBus
+---
 
-Deployment:
-Can be containerized and hosted separately (optional)
-Ideal for internal services that continuously run
-Use Case: Alternative to Function App for service bus message consumption, better for persistent logic/state management
+## 🗃️ SQL Database Project
+- **Location:** `WeatherForecast_DB` directory
+- **Purpose:**
+  - Defines schema for **Azure SQL Database**
+  - Contains DACPAC deployment artifacts
+- **Deployment:** Published via CI/CD pipeline using `sqlpackage`
+- **Secrets:** Connection strings injected from **Azure Key Vault**
 
-🗃️ SQL Database Project
-Location: WeatherForecast_DB directory
+---
 
-Purpose:
-Defines schema for Azure SQL Database
-Contains DACPAC deployment artifacts
+## 🖥️ Console App - OAuth Tester
+- **Location:** `AuthenticationTester`
+- **Purpose:**
+  - Simulates OAuth 2.0 login flow
+  - Helps test token acquisition and debug authentication issues
 
-Deployment:
-Published via CI/CD pipeline using sqlpackage
+---
 
-Secrets:
-Connection strings injected from Azure Key Vault
+## ✅ Unit Tests
+- **Locations:**
+  - `WeatherForecast.WebApi.UnitTests`
+  - `WeatherForecast.Domain.UnitTests`
+- **Purpose:**
+  - Test Web API logic and domain services
+  - Ensure regression safety and correctness
+- **CI/CD Integration:** Tests are automatically run in the GitHub Actions pipeline on every commit
 
-🖥️ Console App - OAuth Tester
-Location: AuthenticationTester
+---
 
-Purpose:
-Simulates OAuth 2.0 login flow
-Helps test token acquisition, debugging authentication issues
-
-✅ Unit Tests
-Locations:
-
-WeatherForecast.WebApi.UnitTests
-
-WeatherForecast.Domain.UnitTests
-
-Purpose:
-Test Web API logic and domain services
-Ensure regression safety and correctness
-
-CI/CD Integration:
-Tests are automatically run in the GitHub Actions pipeline on every commit
-
-[Back: Architecture](Architecture) | [Home](Home) | [Next: Azure Resources](Azure-Resources)
+[⬅️ Back: Architecture](Architecture) | [🏠 Home](Home) | [Next: Azure Resources ➡️](Azure-Resources)

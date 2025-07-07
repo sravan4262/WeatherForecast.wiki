@@ -1,21 +1,26 @@
-# Project Wiki
+# WeatherForecast Project Wiki
 
-WeatherForecast Project
-Personal Learning & Experimentation with Azure Cloud-Native Architecture
-📘 Overview
-This project demonstrates a modern cloud-native .NET application built around the boilerplate WeatherForecast API. It uses a variety of Azure services, CI/CD pipelines, and secure development practices to simulate enterprise-grade cloud deployment workflows.
+> **Personal Learning & Experimentation with Azure Cloud-Native Architecture**
 
-⚠️ Disclaimer
-This project is built strictly for learning, experimentation, and cloud-native architecture exploration.
-It is not intended for production usage or a direct reference.
+---
 
-🧠 Why WeatherForecast?
-Microsoft includes a simple WeatherForecast controller when generating a new .NET Web API project.
-This provides a low-friction starting point to focus on infrastructure, DevOps, and distributed systems design.
-The project grows from a simple API to a full Azure-integrated system.
+## 📘 Overview
 
+This project showcases a modern, cloud-native .NET application based on the classic WeatherForecast API. It leverages a range of Azure services, secure development practices, and CI/CD pipelines to simulate enterprise-grade cloud deployment workflows.
 
-## Table of Contents
+> ⚠️ **Disclaimer:**  
+> This project is strictly for learning, experimentation, and exploring cloud-native architecture.  
+> **Not intended for production use or as a direct reference.**
+
+---
+
+## 🧠 Why WeatherForecast?
+
+Microsoft’s default WeatherForecast controller in new/old .NET Web API projects provides a simple, familiar starting point. This allows you to focus on infrastructure, DevOps, and distributed systems design, evolving the project from a basic API to a fully Azure-integrated system.
+
+---
+
+## 📑 Table of Contents
 
 - [Architecture](Architecture)
 - [Components](Components)
