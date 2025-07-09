@@ -18,7 +18,7 @@ graph TB
     APIM["🌐 Azure API Management"]
     
     %% Core Services
-    AKS["☸️ AKS (.NET Web API)"]
+    AKS["☸️ AKS (.NET Web API)<br/>- Weather/Location APIs<br/>- Natural Language Query API"]
     
     %% Authentication
     AAD["🔐 Azure AD"]
@@ -140,6 +140,48 @@ graph LR
     class KeyVault secrets
 ```
 
+## 🤖 Natural Language Query API Flow
+
+```mermaid
+graph LR
+    %% Input Layer
+    NLInput["📝 Natural Language Input<br/>e.g., 'Show me last accessed locations.'"]
+    
+    %% API Processing
+    NLEndpoint["🔍 Natural Language Query API<br/>(POST /api/weatherForecastOpenAi/getLocationsByNaturalLanguage)"]
+    
+    %% Text Processing
+    Parser["⚙️ NL Parser<br/>(Extract Intent & Parameters)"]
+    QueryBuilder["🔧 Query Builder<br/>(Convert to SQL/LINQ)"]
+    
+    %% Database Query
+    LocationsTable["🗃️ Locations Table<br/>(Azure SQL Database)"]
+    
+    %% Response
+    Results["📊 Structured Results<br/>(JSON Response)"]
+    
+    %% Flow
+    NLInput --> NLEndpoint
+    NLEndpoint --> Parser
+    Parser --> QueryBuilder
+    QueryBuilder --> LocationsTable
+    LocationsTable --> Results
+    
+    %% Styling
+    classDef input fill:#e3f2fd,color:#000
+    classDef api fill:#1976d2,color:#fff
+    classDef processing fill:#4caf50,color:#fff
+    classDef database fill:#757575,color:#fff
+    classDef output fill:#9c27b0,color:#fff
+    classDef examples fill:#fff3e0,color:#000
+    
+    class NLInput input
+    class NLEndpoint api
+    class Parser,QueryBuilder processing
+    class LocationsTable database
+    class Results output
+    class Examples examples
+```
 
 ## 🌐 API Gateway
 
@@ -154,6 +196,10 @@ graph LR
 - **Technology:** .NET 8 Web API  
 - **Hosted On:** Azure Kubernetes Service (AKS)  
 - **Purpose:** Handles business logic and exposes weather/location services via RESTful endpoints  
+- **Key Features:**
+  - Traditional REST endpoints for weather forecasts and location data
+  - **🤖 Natural Language Query API:** Processes natural language input to query location data
+  - Event publishing to Service Bus for location changes
 - **Swagger:** [API Docs](http://weatherforecast.canadacentral.cloudapp.azure.com/swagger)
 
 ---

@@ -34,6 +34,15 @@ This document provides an overview of all the components and services that make 
 - Provides actual weather information instead of mock data
 - Enhances the default WeatherForecast controller with live weather data
 
+**🤖 AI Search Integration:**
+- **Natural Language Query API:** Processes natural language input to query location data
+- **Endpoint:** `POST /api/weatherForecastOpenAi/getLocationsByNaturalLanguage`
+- **Functionality:**
+  - Accepts human-readable queries (e.g., "Give me last accessed locations.")
+  - Extracts intent and parameters from natural language input
+  - Converts parsed input to SQL/LINQ queries against the Locations table
+  - Returns structured JSON results with matching location data
+
 **Dockerfile:** Located at `WeatherForecast/Dockerfile`
 
 ---
