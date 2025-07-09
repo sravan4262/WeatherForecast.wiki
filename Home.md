@@ -1,7 +1,7 @@
 # 🌤️ WeatherForecast Project Wiki
 
 > **Personal Learning & Experimentation with Azure Cloud-Native Architecture**  
-> *Architecture Diagram can be found in the [Architecture](Architecture) page*
+> **Architecture Diagram can be found in the [Architecture](Architecture) page**
 
 ---
 
