@@ -6,45 +6,67 @@ This section outlines the core components of the WeatherForecast cloud-native pr
 
 ## 🏗️ System Architecture Diagram
 
-```
-┌─────────┐      ┌─────────────────────┐      ┌─────────────────────┐      ┌─────────────────────┐
-│ Client  │ ───► │ Azure API Management│ ───► │ AKS (.NET Web API)  │ ───► │ Azure SQL Database  │
-└─────────┘      └─────────────────────┘      └─────────────────────┘      └─────────────────────┘
-     │                       │                            │                             │
-     │                       │                            │                             │
-     │                       ▼                            ▼                             │
-     │                 ┌─────────────────┐          ┌─────────────────┐                 │
-     └──────────────►  │ Azure AD (OIDC/ │          │ (OIDC / OAuth)  │ ◄───────────────┘
-                       │   OAuth 2.0)    │          └─────────────────┘
-                       └─────────────────┘
-                                                            │
-                                                            │ Publishes Events
-                                                            ▼
-                                                  ┌──────────────────────┐
-                                                  │ Azure Service Bus    │
-                                                  └──────────────────────┘
-                                                            │
-                                                            ▼
-                                             ┌──────────────────────────────┐
-                                             │   Location-Events Topic      │
-                                             └──────────────────────────────┘
-                                                    │                │
-                                                    │                │
-                                                    ▼                ▼
-                                    ┌────────────────────────┐   ┌────────────────────────┐
-                                    │ location-inserted      │   │ location-updated       │
-                                    │   (Subscription)       │   │   (Subscription)       │
-                                    └─────────────┬──────────┘   └─────────────┬──────────┘
-                                                  │                          │
-                                                  ▼                          ▼
-                                         ┌───────────────┐           ┌───────────────┐
-                                         │ Worker Process│           │ Azure Function│
-                                         └───────────────┘           └───────────────┘
-                                                                              │
-                                                                              ▼
-                                                                   ┌─────────────────┐
-                                                                   │ Azure Cosmos DB │
-                                                                   └─────────────────┘
+```mermaid
+graph TB
+    %% Client and External B2B
+    Client["🖥️ Client<br/>(Internal/B2B)"]
+    B2B["🏢 External B2B<br/>Organizations"]
+    
+    %% Core Services
+    APIM["🌐 Azure API<br/>Management"]
+    AKS["☸️ AKS<br/>(.NET Web API)"]
+    SQL["🗃️ Azure SQL<br/>Database"]
+    
+    %% Authentication
+    AAD["🔐 Azure AD<br/>(OIDC/OAuth 2.0)"]
+    AuthServer["🔑 Authorization<br/>Server"]
+    
+    %% Event-Driven Architecture
+    ServiceBus["📬 Azure<br/>Service Bus"]
+    Topic["📋 Location-Events<br/>Topic"]
+    SubInserted["📥 location-inserted<br/>(Subscription)"]
+    SubUpdated["📥 location-updated<br/>(Subscription)"]
+    Worker["⚙️ Worker<br/>Process"]
+    Function["⚡ Azure<br/>Function"]
+    Cosmos["🌌 Azure<br/>Cosmos DB"]
+    
+    %% External API
+    OpenMeteo["🌤️ OpenMeteo<br/>API"]
+    
+    %% Main Flow
+    Client -->|"API Call"| APIM
+    APIM -->|"Forward Request"| AKS
+    AKS -->|"DB Query"| SQL
+    AKS -->|"Fetch Weather"| OpenMeteo
+    
+    %% Authentication Flow
+    Client -->|"Get Token (Internal)"| AAD
+    B2B -->|"Get Token (B2B)"| AAD
+    APIM -->|"Login Redirect"| AuthServer
+    AuthServer -->|"Authenticate/Authorize"| AAD
+    AKS -->|"Validate Token"| AAD
+    
+    %% Event-Driven Flow
+    AKS -->|"Publishes Events"| ServiceBus
+    ServiceBus -->|"Topic Message"| Topic
+    Topic -->|"Route Message"| SubInserted
+    Topic -->|"Route Message"| SubUpdated
+    SubInserted -->|"Subscription Delivery"| Worker
+    SubUpdated -->|"Subscription Delivery"| Function
+    Function -->|"Write"| Cosmos
+    
+    %% Styling
+    classDef client fill:#e1f5fe
+    classDef azure fill:#0078d4,color:#fff
+    classDef auth fill:#ff9800,color:#fff
+    classDef event fill:#4caf50,color:#fff
+    classDef external fill:#9c27b0,color:#fff
+    
+    class Client,B2B client
+    class APIM,AKS,SQL,ServiceBus,Topic,Worker,Function,Cosmos azure
+    class AAD,AuthServer auth
+    class SubInserted,SubUpdated event
+    class OpenMeteo external
 ```
 
 ## 🔄 CI/CD Pipeline Flow
