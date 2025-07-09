@@ -39,12 +39,19 @@ graph TB
     AKS -->|"DB Query"| SQL
     AKS -->|"Fetch Weather"| OpenMeteo
     
-    %% Authentication Flow
+    %% Authentication Flow - Internal
     Client -->|"Get Token (Internal)"| AAD
-    B2B -->|"Get Token (B2B)"| AAD
-    APIM -->|"Login Redirect"| AuthServer
-    AuthServer -->|"Authenticate/Authorize"| AAD
     AKS -->|"Validate Token"| AAD
+    
+    %% Authentication Flow - B2B
+    B2B -->|"B2B Authentication"| AAD
+    B2B -->|"API Call (with token)"| APIM
+    
+    %% Login Redirect Flow
+    APIM -->|"Login Redirect (if needed)"| AuthServer
+    AuthServer -->|"User Login"| AAD
+    AAD -->|"Return Token"| AuthServer
+    AuthServer -->|"Redirect with Token"| Client
     
     %% Event-Driven Flow
     AKS -->|"Publishes Events"| ServiceBus
@@ -56,13 +63,15 @@ graph TB
     Function -->|"Write"| Cosmos
     
     %% Styling
-    classDef client fill:#e1f5fe
+    classDef client fill:#64b5f6,color:#fff
+    classDef b2b fill:#81c784,color:#fff
     classDef azure fill:#0078d4,color:#fff
     classDef auth fill:#ff9800,color:#fff
     classDef event fill:#4caf50,color:#fff
     classDef external fill:#9c27b0,color:#fff
     
-    class Client,B2B client
+    class Client client
+    class B2B b2b
     class APIM,AKS,SQL,ServiceBus,Topic,Worker,Function,Cosmos azure
     class AAD,AuthServer auth
     class SubInserted,SubUpdated event
