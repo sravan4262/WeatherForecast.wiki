@@ -8,88 +8,136 @@ This section outlines the core components of the WeatherForecast cloud-native pr
 
 ```mermaid
 graph TB
-    %% Client and External B2B
-    Client["🖥️ Client<br/>(Internal/B2B)"]
-    B2B["🏢 External B2B<br/>Organizations"]
+    %% Client Layer
+    Clients["🖥️ Internal & B2B Clients"]
+    
+    %% Client Authentication
+    AADClient["🔐 Azure AD"]
+    
+    %% API Gateway
+    APIM["🌐 Azure API Management"]
     
     %% Core Services
-    APIM["🌐 Azure API<br/>Management"]
-    AKS["☸️ AKS<br/>(.NET Web API)"]
-    SQL["🗃️ Azure SQL<br/>Database"]
+    AKS["☸️ AKS (.NET Web API)"]
     
     %% Authentication
-    AAD["🔐 Azure AD<br/>(OIDC/OAuth 2.0)"]
-    AuthServer["🔑 Authorization<br/>Server"]
+    AAD["🔐 Azure AD"]
+    AuthServer["🔑 Authorization Server"]
     
-    %% Event-Driven Architecture
-    ServiceBus["📬 Azure<br/>Service Bus"]
-    Topic["📋 Location-Events<br/>Topic"]
-    SubInserted["📥 location-inserted<br/>(Subscription)"]
-    SubUpdated["📥 location-updated<br/>(Subscription)"]
-    Worker["⚙️ Worker<br/>Process"]
-    Function["⚡ Azure<br/>Function"]
-    Cosmos["🌌 Azure<br/>Cosmos DB"]
+    %% Data Layer
+    SQL["🗃️ Azure SQL Database"]
+    OpenMeteo["🌤️ OpenMeteo API"]
     
-    %% External API
-    OpenMeteo["🌤️ OpenMeteo<br/>API"]
+    %% Event Processing
+    ServiceBus["📬 Azure Service Bus"]
+    Topic["📋 Location-Events Topic"]
+    SubInserted["📥 location-inserted"]
+    SubUpdated["📥 location-updated"]
+    Worker["⚙️ Worker Process"]
+    Function["⚡ Azure Function"]
+    Cosmos["🌌 Azure Cosmos DB"]
     
-    %% Main Flow
-    Client -->|"API Call"| APIM
-    APIM -->|"Forward Request"| AKS
-    AKS -->|"DB Query"| SQL
-    AKS -->|"Fetch Weather"| OpenMeteo
+    %% Authentication Flow
+    Clients -->|Login| AADClient
+    AADClient -.->|Token| Clients
     
-    %% Authentication Flow - Internal
-    Client -->|"Get Token (Internal)"| AAD
-    AKS -->|"Validate Token"| AAD
+    %% Main API Flow
+    Clients -->|API Call + Token| APIM
+    APIM -->|Validate Token| AuthServer
+    AuthServer -->|Verify| AAD
+    APIM -->|Forward Request| AKS
+    AKS --> SQL
+    AKS --> OpenMeteo
     
-    %% Authentication Flow - B2B
-    B2B -->|"B2B Authentication"| AAD
-    B2B -->|"API Call (with token)"| APIM
+    %% Internal Authentication
+    AKS -->|Service Identity| AAD
     
-    %% Login Redirect Flow
-    APIM -->|"Login Redirect (if needed)"| AuthServer
-    AuthServer -->|"User Login"| AAD
-    AAD -->|"Return Token"| AuthServer
-    AuthServer -->|"Redirect with Token"| Client
-    
-    %% Event-Driven Flow
-    AKS -->|"Publishes Events"| ServiceBus
-    ServiceBus -->|"Topic Message"| Topic
-    Topic -->|"Route Message"| SubInserted
-    Topic -->|"Route Message"| SubUpdated
-    SubInserted -->|"Subscription Delivery"| Worker
-    SubUpdated -->|"Subscription Delivery"| Function
-    Function -->|"Write"| Cosmos
+    %% Event Flow
+    AKS --> ServiceBus
+    ServiceBus --> Topic
+    Topic --> SubInserted
+    Topic --> SubUpdated
+    SubInserted --> Worker
+    SubUpdated --> Function
+    Function --> Cosmos
     
     %% Styling
     classDef client fill:#64b5f6,color:#fff
-    classDef b2b fill:#81c784,color:#fff
-    classDef azure fill:#0078d4,color:#fff
+    classDef gateway fill:#1976d2,color:#fff
+    classDef core fill:#0078d4,color:#fff
     classDef auth fill:#ff9800,color:#fff
+    classDef data fill:#757575,color:#fff
     classDef event fill:#4caf50,color:#fff
+    classDef subscription fill:#2e7d32,color:#fff
     classDef external fill:#9c27b0,color:#fff
     
-    class Client client
-    class B2B b2b
-    class APIM,AKS,SQL,ServiceBus,Topic,Worker,Function,Cosmos azure
-    class AAD,AuthServer auth
-    class SubInserted,SubUpdated event
+    class Clients client
+    class APIM gateway
+    class AKS core
+    class AAD,AADClient,AuthServer auth
+    class SQL,Cosmos data
+    class ServiceBus,Topic,Worker,Function event
+    class SubInserted,SubUpdated subscription
     class OpenMeteo external
 ```
 
 ## 🔄 CI/CD Pipeline Flow
 
-```
-┌─────────────────────┐         ┌─────────────────────┐         ┌─────────────────────┐
-│ GitHub Actions      │ ──────► │ Azure Container     │ ◄────── │ AKS / Functions     │
-│ (CI/CD Pipeline)    │  Push   │ Registry (ACR)      │  Pull   │ (Pull Docker        │
-│                     │  Images │                     │  Images │  Images)            │
-└─────────────────────┘         └─────────────────────┘         └─────────────────────┘
-
-┌─────────────────────┐
-│ Azure Key Vault     │ ◄─── Secrets for DB, Service Bus, ACR, etc.
-└─────────────────────┘
+```mermaid
+graph LR
+    %% Source Control
+    Dev["Developer"]
+    Repo["GitHub Repository"]
+    
+    %% CI/CD Pipeline
+    Actions["GitHub Actions"]
+    Build["Build & Test"]
+    Docker["Docker Build"]
+    
+    %% Azure Services
+    ACR["Azure Container Registry"]
+    KeyVault["Azure Key Vault"]
+    
+    %% Database
+    DACPAC["DACPAC Build"]
+    SQLDeploy["SQL Database Deploy"]
+    
+    %% Deployment Targets
+    AKS["AKS Deployment"]
+    Functions["Azure Functions Deploy"]
+    
+    %% Flow Steps
+    Dev -->|Push Code| Repo
+    Repo -->|Trigger| Actions
+    Actions -->|Start CI| Build
+    Build -->|Build Images| Docker
+    Docker -->|Push Images| ACR
+    
+    %% Database Flow
+    Actions -->|Build DB| DACPAC
+    DACPAC -->|Deploy Schema| SQLDeploy
+    
+    %% Secret Management
+    KeyVault -.->|Secrets| Actions
+    KeyVault -.->|Connection Strings| AKS
+    KeyVault -.->|Config| Functions
+    
+    %% Deployment Flow
+    ACR -->|Pull Images| AKS
+    ACR -->|Deploy Functions| Functions
+    
+    %% Styling
+    classDef source fill:#2196f3,color:#fff
+    classDef cicd fill:#4caf50,color:#fff
+    classDef azure fill:#ff9800,color:#fff
+    classDef deploy fill:#9c27b0,color:#fff
+    classDef secrets fill:#f44336,color:#fff
+    
+    class Dev,Repo source
+    class Actions,Build,Docker,DACPAC cicd
+    class ACR,SQLDeploy azure
+    class AKS,Functions deploy
+    class KeyVault secrets
 ```
 
 
@@ -145,7 +193,7 @@ graph TB
 ## 🔐 Authentication & Authorization
 
 - **Provider:** Azure Active Directory (Azure AD)  
-- **Protocol:** OAuth 2.0 / OpenID Connect (OIDC)  
+- **Protocol:** OAuth 2.0 / OpenID Connect (OIDC) that supports both Internal and B2B
 - **Purpose:** Secures API endpoints using token-based access and authorization policies
 
 ---
